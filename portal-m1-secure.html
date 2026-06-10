@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الإدارة الآمنة | وكالة Mr. One</title>
+    
+    <!-- Prevent Search Engines indexing this secret page -->
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Anti-Flash Authentication Middleware -->
+    <script>
+        // Check authentication state BEFORE rendering any HTML elements
+        (function() {
+            if (sessionStorage.getItem("admin_authenticated") !== "true") {
+                // Instantly hide document elements to prevent administrative data leak
+                document.documentElement.style.visibility = "hidden";
+                document.documentElement.style.background = "#08060a";
+            }
+        })();
+    </script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <style>
+        /* Specific Styles for Dashboard */
+        .dashboard-body {
+            background-color: oklch(8% 0.015 285);
+            padding-bottom: 60px;
+        }
+
+        .dashboard-header {
+            background: rgba(10, 8, 15, 0.9);
+            border-bottom: 1px solid var(--border-glass-purple);
+            padding: 1.25rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+        }
+
+        .dash-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dash-title-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .dash-badge {
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid var(--border-glass-purple);
+            color: var(--accent-purple-light);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .dash-container {
+            margin-top: 2.5rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .stat-info span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .stat-number {
+            font-family: var(--font-en);
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .stat-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .icon-purple {
+            background: rgba(168, 85, 247, 0.08);
+            border: 1px solid var(--border-glass-purple);
+            color: var(--accent-purple-light);
+        }
+
+        .icon-gold {
+            background: rgba(234, 179, 8, 0.06);
+            border: 1px solid var(--border-glass-gold);
+            color: var(--accent-gold);
+        }
+
+        .icon-green {
+            background: rgba(34, 197, 94, 0.06);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: var(--neon-green);
+        }
+
+        /* Dashboard Layout Grid */
+        .dash-layout {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .dash-panel {
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .panel-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .panel-header h3 i {
+            color: var(--accent-purple-light);
+        }
+
+        /* Table Styling */
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            font-size: 0.9rem;
+        }
+
+        .data-table th, .data-table td {
+            padding: 1rem 0.75rem;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .data-table th {
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .order-id {
+            font-family: var(--font-en);
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        .order-coins {
+            font-family: var(--font-en);
+            font-weight: 700;
+        }
+
+        .order-price {
+            font-family: var(--font-en);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .status-pending {
+            background: rgba(234, 179, 8, 0.08);
+            border: 1px solid rgba(234, 179, 8, 0.2);
+            color: var(--accent-gold);
+        }
+
+        .status-completed {
+            background: rgba(34, 197, 94, 0.08);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: var(--neon-green);
+        }
+
+        .status-cancelled {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: oklch(65% 0.2 20);
+        }
+
+        .action-btn {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .action-btn-success {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .action-btn-success:hover {
+            background: var(--neon-green);
+            color: #000;
+        }
+
+        /* Form Inputs */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            background: rgba(10, 8, 18, 0.8);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: var(--transition-fast);
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 10px var(--accent-purple-glow);
+        }
+
+        .chart-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .chart-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .chart-row-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .chart-bar-wrapper {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chart-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width var(--transition-slow) ease-out;
+        }
+
+        .bg-fill-purple {
+            background: linear-gradient(to left, var(--accent-purple), var(--accent-purple-light));
+            box-shadow: 0 0 10px var(--accent-purple-glow);
+        }
+
+        .bg-fill-gold {
+            background: linear-gradient(to left, var(--accent-gold-dark), var(--accent-gold));
+            box-shadow: 0 0 10px var(--accent-gold-glow);
+        }
+
+        .package-manager-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-left: 0.5rem;
+        }
+
+        .mgr-package-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+        }
+
+        .mgr-pkg-coins {
+            font-family: var(--font-en);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .mgr-pkg-coins i {
+            color: var(--accent-gold);
+        }
+
+        .mgr-pkg-price {
+            font-family: var(--font-en);
+            font-weight: 700;
+            color: var(--accent-purple-light);
+        }
+
+        /* Passcode Gate Screen */
+        .lockscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(6, 4, 8, 0.95);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .lockscreen-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 3rem 2.5rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .lockscreen-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(234, 179, 8, 0.08);
+            border: 2px solid var(--border-glass-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--accent-gold);
+            box-shadow: 0 0 15px var(--accent-gold-glow);
+            margin-bottom: 0.5rem;
+        }
+
+        .lockscreen-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .lockscreen-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .lock-feedback {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: oklch(65% 0.2 20);
+            min-height: 1.25lh;
+        }
+
+        @media (max-width: 992px) {
+            .dash-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- Passcode Authentication Lockscreen Modal -->
+    <div class="lockscreen-overlay" id="lockscreen">
+        <div class="lockscreen-card glass-card-gold">
+            <div class="lockscreen-icon">
+                <i class="fa-solid fa-vault"></i>
+            </div>
+            <h2 class="lockscreen-title">بوابة الإدارة الآمنة</h2>
+            <p class="lockscreen-desc">هذه الصفحة محمية. يرجى إدخال رمز المرور الآمن الخاص بوكالة Mr. One للمتابعة.</p>
+            
+            <form id="lockForm" style="width: 100%; display: flex; flex-direction: column; gap: 1rem;">
+                <div class="form-group" style="margin-bottom: 0.5rem;">
+                    <input type="password" id="passcodeInput" class="form-control" placeholder="••••••••" style="text-align: center; letter-spacing: 4px; font-size: 1.25rem;" required autofocus>
+                </div>
+                <div class="lock-feedback" id="lockFeedback"></div>
+                <button type="submit" class="btn btn-gold btn-block"><i class="fa-solid fa-key"></i> تأكيد الهوية</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Application Wrapper (Hidden until authenticated) -->
+    <div id="dashboardApp" style="display: none;">
+        <!-- Background Glow Effects -->
+        <div class="glow-bg">
+            <div class="glow-sphere purple-glow-1"></div>
+            <div class="glow-sphere gold-glow"></div>
+        </div>
+
+        <!-- Dashboard Header -->
+        <header class="dashboard-header">
+            <div class="container dash-nav">
+                <div class="dash-title-area">
+                    <img src="assets/logo.png" alt="Mr. One Logo" class="nav-logo">
+                    <span class="logo-text">𝑴𝒓. 𝑶𝒏𝒆</span>
+                    <span class="dash-badge">لوحة الإدارة</span>
+                </div>
+                
+                <button class="btn btn-outline btn-sm" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Container -->
+        <main class="container dash-container">
+            
+            <!-- Welcome Alert banner -->
+            <div class="glass-card-gold" style="padding: 1.5rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem;">
+                <div style="font-size: 2rem; color: var(--accent-gold);"><i class="fa-solid fa-user-gear"></i></div>
+                <div>
+                    <h2 style="font-size: 1.2rem; font-weight: 800;">مرحباً بك في لوحة تحكم وكالة Mr. One</h2>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">هنا يمكنك متابعة إحصائيات نقرات الشحن، والتحكم في إعدادات الواتساب الخاصة بطلبات الشحن الفورية.</p>
+                </div>
+            </div>
+
+            <!-- 4 Stats Cards Grid -->
+            <div class="stats-grid">
+                <div class="stat-card glass-card">
+                    <div class="stat-info">
+                        <span>نقرات الشحن الكلية</span>
+                        <div class="stat-number" id="statTotalOrders">152</div>
+                    </div>
+                    <div class="stat-icon icon-purple">
+                        <i class="fa-solid fa-hand-pointer"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card glass-card">
+                    <div class="stat-info">
+                        <span>الإيرادات التقريبية (EGP)</span>
+                        <div class="stat-number" id="statRevenue">7,600</div>
+                    </div>
+                    <div class="stat-icon icon-gold">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card glass-card">
+                    <div class="stat-info">
+                        <span>الباقة الأكثر طلباً</span>
+                        <div class="stat-number" style="font-size: 1.15rem; font-weight: 800; margin-top: 0.5rem;" id="statPopularPackage">25,500 Coins</div>
+                    </div>
+                    <div class="stat-icon icon-purple">
+                        <i class="fa-solid fa-gem"></i>
+                    </div>
+                </div>
+                
+                <div class="stat-card glass-card">
+                    <div class="stat-info">
+                        <span>الدولة الأكثر نشاطاً</span>
+                        <div class="stat-number" style="font-size: 1.15rem; font-weight: 800; margin-top: 0.5rem;" id="statPopularCountry">السعودية 🇸🇦</div>
+                    </div>
+                    <div class="stat-icon icon-green">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Column Dashboard Layout -->
+            <div class="dash-layout">
+                
+                <!-- Column 1: Order List Feed -->
+                <div class="dash-left-column">
+                    <div class="dash-panel glass-card">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-list-check"></i> طلبات الشحن الأخيرة (المستلمة من نقرات الموقع)</h3>
+                            <button class="btn btn-outline btn-sm" id="clearOrdersBtn" style="padding: 0.25rem 0.75rem; font-size: 0.75rem;"><i class="fa-solid fa-trash-can"></i> مسح السجل</button>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="data-table" id="ordersTable">
+                                <thead>
+                                    <tr>
+                                        <th>رقم الطلب</th>
+                                        <th>الباقة المطلوبة</th>
+                                        <th>الدولة والعملة</th>
+                                        <th>السعر المعروض</th>
+                                        <th>التوقيت والتاريخ</th>
+                                        <th>حالة الطلب</th>
+                                        <th>إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersTableBody">
+                                    <!-- Populated dynamically by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="dash-panel glass-card">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-tags"></i> مدير باقات وأسعار Siya Coins (للمراجعة)</h3>
+                            <span class="dash-badge">بونص 5% إضافي</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">هذه هي قائمة الباقات الـ 14 المدعومة وتكلفتها الأساسية بالجنيه المصري (EGP). يتم احتساب باقي العملات تلقائياً.</p>
+                        
+                        <div class="package-manager-list" id="managerPackageList">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Column 2: Stats & Configuration Settings -->
+                <div class="dash-right-column">
+                    <div class="dash-panel glass-card-gold">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-gears"></i> إعدادات نظام واتساب</h3>
+                            <span class="text-gold" style="font-size: 0.75rem; font-weight: 700;">نشط وحي</span>
+                        </div>
+                        
+                        <form id="whatsappSettingsForm">
+                            <div class="form-group">
+                                <label for="whatsappNumberInput">رقم الواتساب المستلم:</label>
+                                <input type="text" id="whatsappNumberInput" class="form-control" placeholder="مثال: 201069406597" dir="ltr" value="01069406597">
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">اكتب الرقم بكود الدولة بدون "+" أو "00". (رقم مصر الحالي: 201069406597)</span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="whatsappTemplateInput">نموذج الرسالة الترحيبية:</label>
+                                <textarea id="whatsappTemplateInput" class="form-control" rows="8" style="resize: vertical;">مرحباً، أريد شحن عملات Siya
+
+الباقة:
+{PACKAGE}
+
+الدولة:
+{COUNTRY}
+
+السعر الموضح:
+{PRICE}
+
+الرجاء تزويدي بتفاصيل الدفع للشحن الفوري.</textarea>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">استخدم العلامات المساعدة {PACKAGE} و {COUNTRY} و {PRICE} ليتم استبدالها تلقائياً.</span>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-gold btn-block" style="margin-top: 1rem;"><i class="fa-solid fa-floppy-disk"></i> حفظ الإعدادات</button>
+                        </form>
+                    </div>
+                    
+                    <div class="dash-panel glass-card">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-chart-pie"></i> توزيع الطلبات حسب الدول</h3>
+                        </div>
+                        
+                        <div class="chart-list" id="countryChartList">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Client-Side Guard Script (Safe Execution Middleware) -->
+    <script>
+        (function() {
+            const CORRECT_PASSCODE = "MrOne@2026";
+            
+            const lockscreen = document.getElementById("lockscreen");
+            const dashboardApp = document.getElementById("dashboardApp");
+            const lockForm = document.getElementById("lockForm");
+            const passcodeInput = document.getElementById("passcodeInput");
+            const lockFeedback = document.getElementById("lockFeedback");
+            
+            // Check session authentication state
+            if (sessionStorage.getItem("admin_authenticated") === "true") {
+                revealApp();
+            } else {
+                // Keep hidden and prompt passcode
+                document.documentElement.style.visibility = "visible";
+            }
+            
+            // Handle form submission
+            lockForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const code = passcodeInput.value.trim();
+                
+                if (code === CORRECT_PASSCODE) {
+                    sessionStorage.setItem("admin_authenticated", "true");
+                    revealApp();
+                } else {
+                    lockFeedback.textContent = "رمز مرور خاطئ! سيتم تحويلك للصفحة الرئيسية...";
+                    passcodeInput.disabled = true;
+                    
+                    // Redirect to homepage after 1.5 seconds
+                    setTimeout(() => {
+                        window.location.href = "index.html";
+                    }, 1500);
+                }
+            });
+            
+            function revealApp() {
+                lockscreen.style.display = "none";
+                dashboardApp.style.display = "block";
+                document.documentElement.style.visibility = "visible";
+                document.documentElement.style.background = "";
+                
+                // Trigger auto-focus or stats initialization on load
+                if (typeof initDashboard === "function") {
+                    initDashboard();
+                }
+            }
+            
+            // Logout functionality
+            document.getElementById("logoutBtn").addEventListener("click", () => {
+                sessionStorage.removeItem("admin_authenticated");
+                window.location.href = "index.html";
+            });
+        })();
+    </script>
+
+    <!-- Scripts -->
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
